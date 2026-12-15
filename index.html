@@ -13,23 +13,45 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Arial,sans-serif;
+  html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Arial,sans-serif;
     background:#2b411c;color:#fff;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center}
-  img{width:104px;height:104px;border-radius:22px;margin-bottom:18px}
-  a{color:#fff}
+    align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:112px;height:112px;border-radius:24px;margin-bottom:18px}
+  h1{font-size:20px;margin:0 0 20px}
+  .btn{display:inline-block;background:#fff;color:#2b411c;text-decoration:none;
+    font-weight:600;padding:14px 26px;border-radius:12px;font-size:17px}
+  .hint{margin-top:22px;font-size:14px;opacity:.85;max-width:320px;line-height:1.4}
 </style>
 </head>
 <body>
   <img src="icon-192.png" alt="Partes de Avería MORA">
-  <p>Abriendo Partes de Avería…</p>
-  <p><a id="link" href="https://script.google.com/macros/s/AKfycbyXo0Td8BcAR3-rwARrzY4kL8sZrFJkHT166nB2-uKTmoQ7Eb6A2uZ_hTDTj2uDCUU/exec">Pulsa aquí si no se abre automáticamente</a></p>
+  <h1>Partes de Avería MORA</h1>
+  <a class="btn" id="openApp" href="#">Abrir la aplicación</a>
+  <p class="hint" id="hint"></p>
 <script>
   var APP_URL = "https://script.google.com/macros/s/AKfycbyXo0Td8BcAR3-rwARrzY4kL8sZrFJkHT166nB2-uKTmoQ7Eb6A2uZ_hTDTj2uDCUU/exec";
+  document.getElementById('openApp').href = APP_URL;
+
+  // Registrar service worker (necesario para que sea instalable en Android)
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function(){});
   }
-  setTimeout(function(){ window.location.href = APP_URL; }, 700);
+
+  // ¿Ya está instalada y abierta desde el icono? -> abrir la app directamente
+  var standalone = window.matchMedia('(display-mode: standalone)').matches
+                   || window.navigator.standalone === true;
+  if (standalone) {
+    window.location.href = APP_URL;
+  } else {
+    // En el navegador: dejar la página visible para poder instalarla
+    var hint = document.getElementById('hint');
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      hint.textContent = 'Para instalar: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
+    } else {
+      hint.textContent = 'Para instalar: menú del navegador (⋮) y “Instalar aplicación”.';
+    }
+  }
 </script>
 </body>
 </html>
