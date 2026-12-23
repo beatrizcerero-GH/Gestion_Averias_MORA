@@ -20,6 +20,11 @@
   h1{font-size:20px;margin:0 0 20px}
   .btn{display:inline-block;background:#fff;color:#2b411c;text-decoration:none;
     font-weight:600;padding:14px 26px;border-radius:12px;font-size:17px}
+  /* Boton INSTALAR (escritorio): aparece solo cuando el navegador permite instalar */
+  .btn-install{display:none;margin-top:16px;border:2px solid #fff;background:transparent;
+    color:#fff;font-weight:600;padding:12px 24px;border-radius:12px;font-size:15px;cursor:pointer;
+    align-items:center;justify-content:center;gap:8px}
+  .btn-install svg{display:block}
   .hint{margin-top:22px;font-size:14px;opacity:.85;max-width:320px;line-height:1.4}
 </style>
 </head>
@@ -27,6 +32,14 @@
   <img src="icon-192.png" alt="Partes de Avería MORA">
   <h1>Partes de Avería MORA</h1>
   <a class="btn" id="openApp" href="#">Abrir la aplicación</a>
+  <button class="btn-install" id="installBtn">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v11"/>
+      <path d="M7 10l5 5 5-5"/>
+      <path d="M4 20h16"/>
+    </svg>
+    Instalar en el escritorio
+  </button>
   <p class="hint" id="hint"></p>
 <script>
   var APP_URL = "https://script.google.com/macros/s/AKfycbyXo0Td8BcAR3-rwARrzY4kL8sZrFJkHT166nB2-uKTmoQ7Eb6A2uZ_hTDTj2uDCUU/exec";
@@ -49,9 +62,35 @@
     if (isIOS) {
       hint.textContent = 'Para instalar: pulsa Compartir y luego “Añadir a pantalla de inicio”.';
     } else {
-      hint.textContent = 'Para instalar: menú del navegador (⋮) y “Instalar aplicación”.';
+      hint.textContent = 'Para instalar: usa el botón de arriba, o el menú del navegador (⋮) y “Instalar aplicación”.';
     }
   }
+
+  // ===== Boton INSTALAR (escritorio) =====
+  // Guardamos el evento que lanza el navegador cuando la app se puede instalar
+  // y mostramos nuestro propio boton. Al pulsarlo, abrimos el dialogo del sistema.
+  var deferredPrompt = null;
+  var installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();          // evitamos el aviso automatico del navegador
+    deferredPrompt = e;          // lo guardamos para usarlo al pulsar el boton
+    installBtn.style.display = 'inline-flex';
+  });
+
+  installBtn.addEventListener('click', function(){
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function(){
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  });
+
+  // Si ya se instalo, escondemos el boton.
+  window.addEventListener('appinstalled', function(){
+    installBtn.style.display = 'none';
+  });
 </script>
 </body>
 </html>
